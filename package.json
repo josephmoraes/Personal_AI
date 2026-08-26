@@ -1,0 +1,48 @@
+{
+  "name": "personal-ai",
+  "version": "0.1.0",
+  "description": "Central pessoal inteligente com assistente web, memória, tarefas, agenda e integrações.",
+  "keywords": [
+    "personal-assistant",
+    "whatsapp",
+    "ai",
+    "rag",
+    "nodejs"
+  ],
+  "license": "MIT",
+  "author": "Joseph",
+  "type": "module",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "bot:start": "node scripts/bot-control.js start",
+    "bot:stop": "node scripts/bot-control.js stop",
+    "bot:status": "node scripts/bot-control.js status",
+    "bridge:api": "node scripts/dashboard-api.js",
+    "bridge:start": "node scripts/bridge-control.js start",
+    "bridge:stop": "node scripts/bridge-control.js stop",
+    "bridge:status": "node scripts/bridge-control.js status",
+    "service:install": "node scripts/service-control.js install",
+    "service:start": "node scripts/service-control.js start",
+    "service:status": "node scripts/service-control.js status",
+    "service:stop": "node scripts/service-control.js stop",
+    "service:uninstall": "node scripts/service-control.js uninstall",
+    "dashboard:start": "node scripts/bridge-control.js start",
+    "dashboard:stop": "node scripts/bridge-control.js stop",
+    "dashboard:status": "node scripts/bridge-control.js status",
+    "test": "node --test",
+    "check": "node --check src/app.js && node --check src/whatsapp/client.js"
+  },
+  "dependencies": {
+    "@google/genai": "^2.17.1",
+    "@whiskeysockets/baileys": "^7.0.0-rc14",
+    "dotenv": "^17.4.2",
+    "groq-sdk": "^1.5.0",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "allowScripts": {
+    "@whiskeysockets/baileys@7.0.0-rc14": true,
+    "protobufjs@7.6.5": true,
+    "@google/genai@2.17.1": true
+  }
+}
