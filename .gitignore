@@ -21,3 +21,5 @@ data/connection-status.json
 data/connection-status.json.*
 data/telemetry.json
 data/telemetry.json.*
+data/backups/
+data-unpaired-backup-*/
