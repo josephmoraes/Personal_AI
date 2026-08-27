@@ -91,7 +91,7 @@ const sitesBypassToken = process.env.PERSONAL_AI_SITES_BYPASS_TOKEN?.trim();
 let syncInFlight = false;
 const commandRoutes = {
   whatsapp: ["/api/connection", "POST"], bot: ["/api/bot", "POST"], providerTest: ["/api/providers/test", "POST"],
-  providerPriority: ["/api/providers/priority", "POST"], access: ["/api/access", "POST"], settings: ["/api/dashboard", "PUT"], automation: ["/api/automations/run", "POST"], memory: ["/api/memory", "POST"], backup: ["/api/backups", "POST"], assistantChat: ["/api/assistant/chat", "POST"], assistantVoice: ["/api/assistant/voice", "POST"],
+  providerPriority: ["/api/providers/priority", "POST"], access: ["/api/access", "POST"], settings: ["/api/dashboard", "PUT"], automation: ["/api/automations/run", "POST"], memory: ["/api/memory", "POST"], backup: ["/api/backups", "POST"], assistantChat: ["/api/assistant/chat", "POST"], assistantVoice: ["/api/assistant/voice", "POST"], systemShutdown: ["/api/system", "POST"],
 };
 async function localCommand(command) {
   const parsed = typeof command.payload === "string" ? JSON.parse(command.payload) : command.payload;
@@ -157,6 +157,11 @@ http.createServer(async(req,res)=>{
     if(req.method==="POST"&&req.url==="/api/automations/run"){const command=await body(req);const queue=readJson(AUTOMATION_COMMAND_FILE,[]);queue.push({title:String(command.title||"Lembrete"),message:String(command.message||command.title||"Lembrete"),target:command.target==="assistant"?"assistant":"personal",createdAt:new Date().toISOString()});writeJson(AUTOMATION_COMMAND_FILE,queue.slice(-100));return reply(res,200,{ok:true,queued:true},origin);}
     if(req.method==="POST"&&req.url==="/api/memory")return reply(res,200,editMemory(await body(req)),origin);
     if(req.method==="POST"&&req.url==="/api/backups"){const payload=await body(req);if(payload.action==="create")return reply(res,200,{ok:true,backup:createBackup()},origin);if(payload.action==="restore")return reply(res,200,restoreBackup(String(payload.name||"")),origin);throw new Error("Ação de backup inválida");}
+    if(req.method==="POST"&&req.url==="/api/system"){
+      const payload=await body(req);if(payload.action!=="shutdown")throw new Error("Ação do sistema inválida");
+      const helper=spawn(process.execPath,[resolve(ROOT,"scripts/system-shutdown.js")],{cwd:ROOT,detached:true,windowsHide:true,env:{...process.env,...parseEnv()},stdio:"ignore"});helper.unref();
+      return reply(res,202,{ok:true,message:"Desligamento completo iniciado. O dashboard continuará online e a ponte ficará offline."},origin);
+    }
     if(req.method==="POST"&&req.url==="/api/connection"){
       const {accountId,action}=await body(req); const authDirectories={assistant:resolve(ROOT,"data/auth"),personal:resolve(ROOT,"data/auth-personal")};
       if(!authDirectories[accountId]||!["connect","stop","disconnect","reconnect","reset"].includes(action))throw new Error("Conta ou ação inválida");
