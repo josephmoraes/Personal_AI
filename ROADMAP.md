@@ -6,6 +6,40 @@ Registro feito em 27 de agosto de 2026. Este documento guarda a direção deseja
 
 Transformar o Personal AI de um painel usado principalmente para alarmes em um assistente pessoal presente na rotina diária, capaz de informar, organizar, lembrar e aprender preferências com o uso.
 
+## Ordem aprovada de implementação
+
+### 1. Nova visão diária
+
+- Refazer a página inicial em torno da rotina do Joseph.
+- Mostrar tarefas do dia, prioridades, calendário, lembretes, notas importantes e pendências.
+- Manter informações essenciais do sistema: estado geral, WhatsApp, IA, memória, automações e erros.
+
+### 2. Notas e organização
+
+- Criar uma página completa de bloco de notas.
+- Permitir marcar e destacar as notas principais.
+- Adicionar busca, categorias e ligação de notas com tarefas e lembretes.
+
+### 3. Experiência de voz
+
+- Usar uma voz mais natural e menos robotizada.
+- Criar uma forma visual, esfera, desenho ou personagem que acompanhe a fala.
+- Representar claramente os estados de ouvindo, pensando, falando e interrompido.
+
+### 4. Conteúdo e integrações
+
+- Exibir notícias personalizadas de acordo com os interesses do Joseph.
+- Reunir pendências de aplicativos integrados.
+- Planejar a integração oficial relacionada ao ChatGPT conforme os recursos permitidos pela API.
+- Manter a integração com e-mail fora desta fase e sem prioridade atual.
+
+### 5. Assistência inteligente
+
+- Aprender preferências gradualmente e com controles de privacidade.
+- Recomendar prioridades, notícias, notas e ações úteis.
+- Criar resumos inteligentes da manhã e do fim do dia.
+- Oferecer ajuda de forma proativa sem exigir configuração manual para tudo.
+
 ## Novo dashboard
 
 - Refazer o dashboard preservando a identidade do Personal AI, com uma experiência mais simples, agradável e centrada no dia do Joseph.
