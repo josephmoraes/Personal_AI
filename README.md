@@ -2,6 +2,8 @@
 
 Evolução do WhatsApp AI para uma central pessoal inteligente. A experiência principal continua sendo o dashboard web; o WhatsApp funciona como integração independente e o aplicativo Android replica a central com recursos próprios do celular.
 
+A direção planejada para as próximas fases está registrada em [`ROADMAP.md`](ROADMAP.md).
+
 ## O que já existe nesta fase
 
 - Página Hoje com visão de tarefas, agenda, notas e automações.
