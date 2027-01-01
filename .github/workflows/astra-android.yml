@@ -1,0 +1,77 @@
+name: Astra Android
+
+on:
+  push:
+    paths: ["apps/android/**", ".github/workflows/astra-android.yml"]
+  pull_request:
+    paths: ["apps/android/**", ".github/workflows/astra-android.yml"]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Operação Android
+        required: true
+        type: choice
+        default: test-update
+        options: [test-update, build-apk, publish-update]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/android/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm run verify:update
+      - run: npx expo export --platform android --output-dir dist-ci
+      - name: Disponibilizar pacote de teste
+        if: github.event_name == 'workflow_dispatch' && inputs.operation == 'test-update'
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-android-update-test
+          path: apps/android/dist-ci
+          retention-days: 7
+
+  release:
+    if: (github.event_name == 'workflow_dispatch' && inputs.operation != 'test-update') || (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ASTRA_AUTO_UPDATE == 'true')
+    needs: verify
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
+    env:
+      EXPO_PROJECT_ID: ${{ vars.EXPO_PROJECT_ID }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/android/package-lock.json
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - name: Verificar configuração Expo
+        run: |
+          test -n "$EXPO_PROJECT_ID" && test -n "$EXPO_TOKEN"
+          node -e 'require("fs").writeFileSync("expo-project.json", JSON.stringify({projectId:process.env.EXPO_PROJECT_ID}))'
+      - name: Gerar APK de teste
+        if: inputs.operation == 'build-apk'
+        run: eas build --platform android --profile preview --non-interactive --no-wait
+      - name: Publicar atualização de teste
+        if: github.event_name == 'push' || inputs.operation == 'publish-update'
+        run: eas update --channel preview --platform android --message "GitHub Actions $GITHUB_SHA" --non-interactive
