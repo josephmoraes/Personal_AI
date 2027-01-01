@@ -8,6 +8,10 @@ import { generateResponse } from "../src/ai/aiService.js";
 import { getTelemetrySnapshot, getTelemetrySyncSnapshot, getConversationHistory, recordProviderResult } from "../src/telemetry/telemetryStore.js";
 import { createBackup, listBackups, restoreBackup } from "../src/security/backupStore.js";
 
+// Ponte legada descontinuada.
+console.error("A ponte legada foi descontinuada. Abra a Astra pelo painel local.");
+process.exit(1);
+
 const ROOT = resolve(import.meta.dirname, "..");
 const SETTINGS = resolve(ROOT, "data/settings.json");
 const MEMORY = resolve(ROOT, "data/memory.json");

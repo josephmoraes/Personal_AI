@@ -32,6 +32,7 @@ function clearStaleState() {
 }
 
 function start() {
+    throw new Error("O conector WhatsApp foi descontinuado.");
     const current = readState();
     if (current && isRunning(current.pid)) {
         console.log(`Bot já está rodando (PID ${current.pid}).`);
