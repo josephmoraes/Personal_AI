@@ -3,13 +3,17 @@
     "name": "Astra",
     "slug": "astra-mobile",
     "version": "1.0.0",
-    "runtimeVersion": { "policy": "fingerprint" },
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "android": {
       "package": "com.astra.personal",
-      "permissions": ["RECORD_AUDIO"],
+      "permissions": [
+        "RECORD_AUDIO"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundColor": "#0b1419"
@@ -34,6 +38,17 @@
         }
       ]
     ],
-    "scheme": "astra"
+    "scheme": "astra",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "cb2b1fd4-e11d-4b59-9138-b7ca357acbef"
+      }
+    },
+    "owner": "josephmoraes"
   }
 }
