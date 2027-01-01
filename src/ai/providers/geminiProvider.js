@@ -52,21 +52,31 @@ export async function generateResponse(data) {
             ]
             : input;
 
-        const response =
-            await ai.models.generateContent({
-                model: "gemini-3.6-flash",
-
-                contents,
-
-                config: {
-                    maxOutputTokens: 300,
-
-                    thinkingConfig: {
-                        thinkingLevel: "low"
+        const models = data.media
+            ? ["gemini-3.8-flash", "gemini-3.6-flash"]
+            : ["gemini-3.6-flash"];
+        let response;
+        for (const model of models) {
+            const controller = new AbortController();
+            const timer = data.media ? setTimeout(() => controller.abort(), 11000) : null;
+            try {
+                response = await ai.models.generateContent({
+                    model,
+                    contents,
+                    config: {
+                        abortSignal: controller.signal,
+                        maxOutputTokens: 600,
+                        thinkingConfig: { thinkingLevel: "low" }
                     }
-                }
-            });
-
+                });
+                break;
+            } catch (error) {
+                const status = error?.status ?? error?.response?.status ?? error?.code;
+                if (model === models.at(-1) || (!controller.signal.aborted && ![429, 500, 502, 503, 504].includes(status))) throw error;
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
 
         const text =
             response.text?.trim();

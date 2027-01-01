@@ -1,5 +1,6 @@
 import { useRef, useState, type ComponentType, type RefAttributes } from "react";
 import { Alert, Linking, PermissionsAndroid, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import * as Updates from "expo-updates";
 import { WebView as NativeWebView, type WebViewMessageEvent } from "react-native-webview";
 import type { AndroidWebViewProps } from "react-native-webview/lib/WebViewTypes";
 import { request, type Connection } from "../transport";
@@ -13,6 +14,29 @@ const literal = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c
 export default function DesktopWorkspace({ connection, disconnect }: { connection: Connection; disconnect: () => void }) {
   const web = useRef<WebHandle>(null);
   const [failed, setFailed] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  async function checkUpdates() {
+    if (updating) return;
+    if (!Updates.isEnabled) {
+      Alert.alert("Atualizações indisponíveis", "Use a versão instalada pelo APK de teste da Astra.");
+      return;
+    }
+    setUpdating(true);
+    try {
+      const result = await Updates.checkForUpdateAsync();
+      if (!result.isAvailable) {
+        Alert.alert("Astra atualizada", "Nenhuma atualização disponível para esta versão.");
+        return;
+      }
+      await Updates.fetchUpdateAsync();
+      Alert.alert("Atualização pronta", "Reabra a Astra para aplicar a atualização.", [
+        { text: "Mais tarde", style: "cancel" },
+        { text: "Reiniciar", onPress: () => { void Updates.reloadAsync().catch(() => Alert.alert("Reinicie o app manualmente.")); } }
+      ]);
+    } catch {
+      Alert.alert("Falha ao atualizar", "Confira a conexão com a internet e tente novamente.");
+    } finally { setUpdating(false); }
+  }
   const inject = (code: string) => web.current?.injectJavaScript(code + ";true;");
   async function message(event: WebViewMessageEvent) {
     let input: { type?: string; id?: number; path?: string; method?: string; body?: string; url?: string };
@@ -39,6 +63,9 @@ export default function DesktopWorkspace({ connection, disconnect }: { connectio
   }
   return <View style={styles.root}>
     <View style={styles.header}><View style={styles.orb}/><Text style={styles.brand}>Astra</Text>
+      <Pressable accessibilityRole="button" disabled={updating} onPress={() => void checkUpdates()}>
+        <Text style={styles.action}>{updating ? "Atualizando…" : "Atualizar"}</Text>
+      </Pressable>
       <Pressable accessibilityRole="button" onPress={() => Alert.alert("Desconectar aparelho?", "O pareamento será removido deste celular.",
         [{ text: "Cancelar", style: "cancel" }, { text: "Desconectar", style: "destructive", onPress: disconnect }])}>
         <Text style={styles.action}>Desconectar</Text></Pressable></View>
