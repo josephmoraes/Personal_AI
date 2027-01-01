@@ -24,9 +24,13 @@ jobs:
       run:
         working-directory: apps/android
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
+      - name: Obter código sem submódulos
+        working-directory: ${{ github.workspace }}
+        run: |
+          git init --quiet
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c submodule.recurse=false fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git -c submodule.recurse=false checkout --quiet --detach FETCH_HEAD
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -56,9 +60,13 @@ jobs:
       EXPO_PROJECT_ID: ${{ vars.EXPO_PROJECT_ID }}
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
+      - name: Obter código sem submódulos
+        working-directory: ${{ github.workspace }}
+        run: |
+          git init --quiet
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c submodule.recurse=false fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git -c submodule.recurse=false checkout --quiet --detach FETCH_HEAD
       - uses: actions/setup-node@v6
         with:
           node-version: 22
