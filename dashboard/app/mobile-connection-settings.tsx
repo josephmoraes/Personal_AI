@@ -62,7 +62,7 @@ export default function MobileConnectionSettings({ pair }: { pair: () => Promise
     finally { setBusy(false); }
   }
   return <section className="personal-preferences mobile-connection">
-    <header><h3>Aplicativo Android</h3><p>Conecte pela rede local ou escolha o IP Tailscale para sincronizar também fora do Wi-Fi.</p></header>
+    <header><h3>Aplicativo Android</h3><p>Conecte o celular e o computador à mesma rede de casa para sincronizar.</p></header>
     <p>{gateway?.running ? "Conexão local ativa." : "Conexão local desligada."}</p>
     <button disabled={busy || !gateway} onClick={() => void action(gateway?.running ? "stop" : "start")}>
       {gateway?.running ? "Desativar conexão" : "Ativar conexão Android"}</button>

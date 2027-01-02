@@ -11,7 +11,9 @@ type WebHandle = { injectJavaScript: (code: string) => void };
 const WebView = NativeWebView as unknown as ComponentType<AndroidWebViewProps & RefAttributes<WebHandle>>;
 const literal = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
 
-export default function DesktopWorkspace({ connection, disconnect }: { connection: Connection; disconnect: () => void }) {
+export default function DesktopWorkspace({ connection, disconnect, changeAddress }: {
+  connection: Connection; disconnect: () => void; changeAddress?: () => void;
+}) {
   const web = useRef<WebHandle>(null);
   const [failed, setFailed] = useState(false);
   const [updating, setUpdating] = useState(false);
@@ -68,6 +70,9 @@ export default function DesktopWorkspace({ connection, disconnect }: { connectio
   }
   return <View style={styles.root}>
     <View style={styles.header}><View style={styles.orb}/><Text style={styles.brand}>Astra</Text>
+      {changeAddress && <Pressable accessibilityRole="button" onPress={changeAddress}>
+        <Text style={styles.action}>Conectar ao Wi-Fi</Text>
+      </Pressable>}
       <Pressable accessibilityRole="button" disabled={updating} onPress={() => void checkUpdates()}>
         <Text style={styles.action}>{updating ? "Atualizando…" : "Atualizar"}</Text>
       </Pressable>

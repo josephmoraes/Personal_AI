@@ -6,11 +6,14 @@ import * as SecureStore from "expo-secure-store";
 nacl.setPRNG((target, length) => target.set(getRandomBytes(length)));
 export type Connection = { host: string; port: number; key: string; token?: string };
 const storageKey = "astra.connection.v1";
+export function needsLocalAddress(connection: Connection) {
+  return /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(connection.host);
+}
 function privateHost(host: string) {
   const parts = host.split(".");
   if (parts.length !== 4 || parts.some(p => !/^\d{1,3}$/.test(p) || Number(p) > 255 || String(Number(p)) !== p)) return false;
   const [a, b] = parts.map(Number);
-  return a === 10 || a === 192 && b === 168 || a === 172 && b >= 16 && b <= 31 || a === 100 && b >= 64 && b <= 127;
+  return a === 10 || a === 192 && b === 168 || a === 172 && b >= 16 && b <= 31;
 }
 function encode(s: string) {
   const escaped = encodeURIComponent(s), bytes: number[] = [];
@@ -34,7 +37,10 @@ export function parseConnection(qr: string): Connection {
 export async function readConnection(): Promise<Connection | null> {
   const value = await SecureStore.getItemAsync(storageKey);
   if (!value) return null;
-  try { const c = JSON.parse(value) as Connection; return privateHost(c.host) && c.port === 3180 && toByteArray(c.key).length === 32 ? c : null; }
+  try {
+    const c = JSON.parse(value) as Connection;
+    return (privateHost(c.host) || (c.token && needsLocalAddress(c))) && c.port === 3180 && toByteArray(c.key).length === 32 ? c : null;
+  }
   catch { return null; }
 }
 export async function saveConnection(c: Connection | null) {

@@ -29,9 +29,12 @@ function keys() {
   writeFileSync(keyPath, JSON.stringify({ secretKey: b64(pair.secretKey) }), { mode: 0o600, flag: "wx" });
   return pair;
 }
+function isLocalAddress(address: string) {
+  return /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(address);
+}
 function addresses() {
   return [...new Set(Object.values(networkInterfaces()).flatMap(list => list || [])
-    .filter(a => a.family === "IPv4" && !a.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(a.address))
+    .filter(a => a.family === "IPv4" && !a.internal && isLocalAddress(a.address))
     .map(a => a.address))];
 }
 function json(res: ServerResponse, status: number, value: unknown) {
@@ -204,7 +207,15 @@ export function mobileGateway(): Plugin {
     if (starting) return starting;
     starting = (async () => {
       pair = keys();
-      const next = createServer(createMobileHandler(pair));
+      const handler = createMobileHandler(pair);
+      const next = createServer((request, response) => {
+        const source = request.socket.remoteAddress || "";
+        const destination = request.socket.localAddress || "";
+        if (!isLocalAddress(source) || !isLocalAddress(destination)) {
+          return json(response, 403, { error: "Conecte o celular à mesma rede local do computador." });
+        }
+        void handler(request, response);
+      });
       await new Promise<void>((done, fail) => { next.once("error", fail); next.listen(port, "0.0.0.0", done); });
       server = next;
     })().finally(() => { starting = null; });

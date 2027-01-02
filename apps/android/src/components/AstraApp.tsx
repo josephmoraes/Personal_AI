@@ -2,20 +2,30 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import DesktopWorkspace from "./DesktopWorkspace";
-import { parseConnection, readConnection, request, saveConnection, type Connection } from "../transport";
+import { needsLocalAddress, parseConnection, readConnection, request, saveConnection, type Connection } from "../transport";
 
 export default function AstraApp() {
   const [connection, setConnection] = useState<Connection | null>(null);
   const [ready, setReady] = useState(false);
   const [scan, setScan] = useState(false);
+  const [changingAddress, setChangingAddress] = useState(false);
   const [code, setCode] = useState("");
   const [qr, setQr] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [permission, askPermission] = useCameraPermissions();
   useEffect(() => { void readConnection().then(setConnection).catch(() => setError("Não foi possível ler a conexão salva.")).finally(() => setReady(true)); }, []);
-  function accept(value: string) {
-    try { setConnection(parseConnection(value.trim())); setScan(false); setQr(""); setError(""); }
+  async function accept(value: string) {
+    try {
+      const parsed = parseConnection(value.trim());
+      if (changingAddress && connection?.token) {
+        if (parsed.key !== connection.key) throw new Error("Use o QR Code da Astra do mesmo computador.");
+        parsed.token = connection.token;
+        await saveConnection(parsed);
+        setChangingAddress(false);
+      }
+      setConnection(parsed); setScan(false); setQr(""); setError("");
+    }
     catch (e) { setScan(false); setError(e instanceof Error ? e.message : "QR inválido."); }
   }
   async function openScan() {
@@ -38,17 +48,19 @@ export default function AstraApp() {
     if (!revoked) Alert.alert("Conexão removida", "Revogue o aparelho em Usuários na Astra do computador quando estiver disponível.");
   }
   if (!ready) return <View style={styles.center}><ActivityIndicator color="#59d5ab"/></View>;
-  if (connection?.token) return <DesktopWorkspace connection={connection} disconnect={() => void disconnect()}/>;
+  if (connection?.token && !changingAddress) return <DesktopWorkspace connection={connection} disconnect={() => void disconnect()}
+    changeAddress={needsLocalAddress(connection) ? () => setChangingAddress(true) : undefined}/>;
   return <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === "ios" ? "padding" : undefined}>
     <ScrollView contentContainerStyle={styles.onboard} keyboardShouldPersistTaps="handled">
       <View style={styles.orb}/><Text style={styles.title}>Astra</Text><Text style={styles.sub}>Sua central pessoal no Android</Text>
-      {scan ? <><CameraView style={styles.camera} facing="back" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={({ data }) => accept(data)}/>
+      {scan ? <><CameraView style={styles.camera} facing="back" barcodeScannerSettings={{ barcodeTypes: ["qr"] }} onBarcodeScanned={({ data }) => void accept(data)}/>
         <Pressable style={styles.button} onPress={() => setScan(false)}><Text style={styles.buttonText}>Cancelar câmera</Text></Pressable></> : <>
         <Text style={styles.heading}>Conectar ao computador</Text><Text style={styles.sub}>Na Astra do computador, abra Configurações e ative a conexão Android.</Text>
         <Pressable style={styles.button} onPress={() => void openScan()}><Text style={styles.buttonText}>Escanear QR Code</Text></Pressable>
         <TextInput style={styles.input} value={qr} onChangeText={setQr} placeholder="Ou cole o código de conexão" placeholderTextColor="#80958f" autoCapitalize="none"/>
-        <Pressable style={styles.secondary} onPress={() => accept(qr)}><Text style={styles.label}>Usar código de conexão</Text></Pressable>
-        {connection && <><Text style={styles.heading}>Código de pareamento</Text><TextInput style={styles.input} value={code} onChangeText={setCode} placeholder="Código de 8 caracteres" placeholderTextColor="#80958f" autoCapitalize="characters"/>
+        <Pressable style={styles.secondary} onPress={() => void accept(qr)}><Text style={styles.label}>Usar código de conexão</Text></Pressable>
+        {changingAddress && <Pressable style={styles.secondary} onPress={() => {setChangingAddress(false);setError("");}}><Text style={styles.label}>Voltar à cópia offline</Text></Pressable>}
+        {connection && !changingAddress && <><Text style={styles.heading}>Código de pareamento</Text><TextInput style={styles.input} value={code} onChangeText={setCode} placeholder="Código de 8 caracteres" placeholderTextColor="#80958f" autoCapitalize="characters"/>
           <Pressable style={styles.button} disabled={busy} onPress={() => void pair()}><Text style={styles.buttonText}>{busy ? "Conectando…" : "Conectar Astra"}</Text></Pressable></>}
       </>}
       {error ? <Text style={styles.error}>{error}</Text> : null}

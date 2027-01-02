@@ -44,7 +44,7 @@ Para criar ou atualizar o atalho da área de trabalho, execute `npm run shortcut
 
 ## Android
 
-Com a Astra aberta no computador, entre em **Configurações → Aplicativo Android** e ative a conexão. Para usar redes diferentes, conecte o PC e o celular à mesma rede privada do Tailscale, selecione o IP Tailscale do PC no painel e faça o pareamento pelo QR Code e pelo código temporário.
+Com o celular e o computador na mesma rede de casa, entre em **Configurações → Aplicativo Android** no painel e ative a conexão. Faça o pareamento pelo QR Code e pelo código temporário. Ao voltar para casa, abra o app para sincronizar as alterações pendentes.
 
 O aplicativo instalado funciona sem Expo Go. Ele mantém no celular a última cópia do painel, tarefas, notas, finanças, perfil e bem-estar. Tarefas e notas podem ser criadas e editadas offline. Com o app aberto, ele envia as alterações pendentes e traz os dados do PC automaticamente assim que a conexão voltar. Se o mesmo item mudar nos dois aparelhos, o app oferece a escolha da versão. O assistente e as demais edições precisam da conexão com o PC.
 
