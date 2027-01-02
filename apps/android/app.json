@@ -2,7 +2,7 @@
   "expo": {
     "name": "Astra",
     "slug": "astra-mobile",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "runtimeVersion": {
       "policy": "fingerprint"
     },
@@ -16,8 +16,11 @@
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundColor": "#0b1419"
-      }
+        "backgroundColor": "#0b1419",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "versionCode": 2
     },
     "plugins": [
       "expo-secure-store",

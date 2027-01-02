@@ -1,5 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#a4f3d5"/><stop offset="1" stop-color="#28aa83"/></linearGradient></defs>
-  <rect width="48" height="48" rx="14" fill="#10231f"/>
-  <path d="M11 36 22 10h4l11 26h-6l-2.5-6.5h-9L17 36zm10.5-12h5L24 17z" fill="url(#a)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+    <defs>
+      <radialGradient id="tile-bg" cx=".36" cy=".24" r=".9">
+        <stop stop-color="#183d38"/><stop offset=".58" stop-color="#10231f"/><stop offset="1" stop-color="#0a1419"/>
+      </radialGradient>
+    </defs>
+    <rect width="1024" height="1024" rx="216" fill="url(#tile-bg)"/>
+    <defs>
+    <linearGradient id="astra-ink" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#b3ffe0"/>
+      <stop offset=".46" stop-color="#55dcb4"/>
+      <stop offset="1" stop-color="#219eae"/>
+    </linearGradient>
+    <linearGradient id="astra-star" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#effff5"/>
+      <stop offset="1" stop-color="#74e7c5"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#astra-ink)" d="M505 267 291 746h111l43-105h121l-37-89h-48l43-108 120 302h112L552 267z"/>
+  <path fill="url(#astra-star)" d="M718 247c8 45 24 62 69 70-45 8-61 25-69 70-8-45-25-62-70-70 45-8 62-25 70-70z"/>
+  </svg>

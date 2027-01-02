@@ -40,6 +40,8 @@ Abra **Abrir Astra.vbs** para iniciar a janela do painel com o terminal oculto. 
 
 Para consultar ou encerrar o painel, use `npm run dashboard:status` e `npm run dashboard:stop`.
 
+Para criar ou atualizar o atalho da área de trabalho, execute `npm run shortcut:windows`. A marca vetorial está em `assets/astra-mark.svg`. Após editá-la, use `npm run icons:build` para regenerar os ícones do Windows, Android e painel.
+
 ## Android
 
 Com a Astra aberta no computador, entre em **Configurações → Aplicativo Android** e ative a conexão. O celular precisa estar na mesma rede local. Faça o pareamento pelo QR Code e pelo código temporário exibidos no painel.

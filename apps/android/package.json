@@ -1,6 +1,6 @@
 {
   "name": "astra-android",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "expo-router/entry",
   "dependencies": {
     "base64-js": "^1.5.1",
