@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="bg"><stop stop-color="#163d34"/><stop offset="1" stop-color="#081219"/></radialGradient>
+    <linearGradient id="accent" x2="1" y2="1"><stop stop-color="#adf5d7"/><stop offset="1" stop-color="#38b994"/></linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g fill="none" stroke="#64cda9" opacity=".28">
+    <circle cx="600" cy="305" r="240"/><circle cx="600" cy="305" r="274"/>
+    <ellipse cx="600" cy="305" rx="455" ry="125" transform="rotate(-12 600 305)"/>
+    <ellipse cx="600" cy="305" rx="455" ry="125" transform="rotate(12 600 305)"/>
+  </g>
+  <g fill="url(#accent)"><circle cx="340" cy="180" r="5"/><circle cx="850" cy="420" r="5"/></g>
+  <text x="600" y="325" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="120" fill="#effff8">Astra</text>
+  <text x="600" y="385" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="29" fill="#8cdbbd">Sua central pessoal</text>
+</svg>

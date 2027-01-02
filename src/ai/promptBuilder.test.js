@@ -6,7 +6,7 @@ import { buildPrompt } from "./promptBuilder.js";
 test("usa a mensagem citada como referência da pergunta atual", () => {
     const result = buildPrompt({
         prompt: "Isso ainda vale?",
-        senderName: "Joseph",
+        senderName: "Usuário",
         groupName: "Grupo",
         quotedText: "A reunião será às 19h.",
         quotedSenderId: "pessoa@lid"

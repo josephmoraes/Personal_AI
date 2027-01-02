@@ -92,7 +92,7 @@ test("falha no aviso não impede o uso da IA reserva", async () => {
     const response = await generateResponseWithProviders(
         {
             async onProviderFallback() {
-                throw new Error("WhatsApp indisponível");
+                throw new Error("Serviço indisponível");
             }
         },
         providers

@@ -3,24 +3,15 @@ import "dotenv/config";
 import {
     buildPrompt
 } from "../promptBuilder.js";
-import { BOT_CONFIG } from "../../config/botConfig.js";
+import { ASSISTANT_CONFIG } from "../../config/assistantConfig.js";
+import { getProviderKey } from "../providerKeys.js";
 
 
-const apiKey =
-    process.env.OPENROUTER_API_KEY?.trim();
-
-
-console.log(
-    "OpenRouter Key carregada:",
-    apiKey ? "SIM ✅" : "NÃO ❌"
-);
-
-
-export const isConfigured = Boolean(apiKey);
+export const isConfigured = () => Boolean(getProviderKey("OPENROUTER_API_KEY"));
 
 
 export async function generateResponse(data) {
-
+    const apiKey = getProviderKey("OPENROUTER_API_KEY");
     if (!apiKey) {
         const error = new Error("OpenRouter não configurado.");
         error.code = "PROVIDER_NOT_CONFIGURED";
@@ -49,7 +40,7 @@ export async function generateResponse(data) {
                     method: "POST",
 
                     signal: AbortSignal.timeout(
-                        BOT_CONFIG.requestTimeoutMs
+                        ASSISTANT_CONFIG.requestTimeoutMs
                     ),
 
                     headers: {

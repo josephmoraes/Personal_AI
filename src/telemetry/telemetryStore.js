@@ -26,7 +26,7 @@ function log(source, level, message) {
 export function recordMessage({ chatId, kind, name, direction, senderName, text, provider = null, aiResponded = false }) {
   if (!chatId || !text) return;
   const state = load(); const now = new Date().toISOString();
-  const current = state.conversations[chatId] || { id: chatId, kind, channel: "whatsapp", name: name || "Conversa", messageCount: 0, aiReplyCount: 0, messages: [] };
+  const current = state.conversations[chatId] || { id: chatId, kind, channel: "astra", name: name || "Conversa", messageCount: 0, aiReplyCount: 0, messages: [] };
   current.kind = kind; current.name = name || current.name; current.lastMessage = String(text).slice(0, 240); current.lastMessageAt = now; current.messageCount += 1; current.aiReplyCount += aiResponded ? 1 : 0; current.lastProvider = provider || current.lastProvider || null;
   current.messages = [...(current.messages || []), { id: crypto.randomUUID(), direction, senderName: senderName || "", content: String(text).slice(0, 2000), provider, aiResponded, createdAt: now }].slice(-200);
   state.conversations[chatId] = current; state.messageCount += 1; save();

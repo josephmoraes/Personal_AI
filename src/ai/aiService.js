@@ -12,11 +12,12 @@ import {
     generateResponse as generateOpenRouterResponse,
     isConfigured as isOpenRouterConfigured
 } from "./providers/openRouterProvider.js";
-import { BOT_CONFIG } from "../config/botConfig.js";
+import { ASSISTANT_CONFIG } from "../config/assistantConfig.js";
 import {
     applyProviderOrder,
     getProviderPreference,
-    orderProviders
+    orderProviders,
+    providerIsEnabled
 } from "./providerPreference.js";
 import { recordProviderResult } from "../telemetry/telemetryStore.js";
 
@@ -69,11 +70,12 @@ export async function generateResponse(data) {
 
     const configuredProviders =
         providers.filter(provider =>
-            provider.configured &&
+            provider.configured() &&
+            providerIsEnabled(provider.id) &&
             (!data.media || provider.supportsMedia)
         );
 
-    const preference = BOT_CONFIG.rememberAiByConversation
+    const preference = ASSISTANT_CONFIG.rememberAiByConversation
         ? data.providerPreference ?? getProviderPreference(data.chatId)
         : "automatic";
 
@@ -107,7 +109,7 @@ export async function generateResponseWithProviders(
             const response =
                 await withTimeout(
                     provider.generate(data),
-                    BOT_CONFIG.requestTimeoutMs,
+                    ASSISTANT_CONFIG.requestTimeoutMs,
                     provider.name
                 );
 

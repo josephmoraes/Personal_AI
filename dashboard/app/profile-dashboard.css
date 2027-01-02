@@ -1,0 +1,21 @@
+.profile-page{display:grid;gap:18px;max-width:1100px;margin:0 auto;color:var(--text,#e8edf2)}
+.profile-page>header h2{font-size:28px;margin:5px 0}.profile-page p,.profile-panel small{color:#a4b0bb}
+.profile-page>header p,.profile-head p{margin:4px 0;line-height:1.5}
+.profile-tabs,.profile-actions,.profile-step,.profile-inline,.profile-days{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.profile-page button,.profile-panel button{background:#202a33;color:#e1e8ed;border:1px solid #35434e;border-radius:9px;padding:8px 13px;cursor:pointer;font:inherit}
+.profile-page button:hover,.profile-panel button:hover{border-color:#42c6a3}.profile-page button:disabled{opacity:.5;cursor:default}
+.profile-tabs .selected,.profile-page .profile-save{background:#39b99a;color:#071c17;border-color:#39b99a;font-weight:650}
+.profile-panel{background:linear-gradient(135deg,#141c23,#11181e);border:1px solid #2b3741;border-radius:16px;padding:20px;display:grid;gap:12px}
+.profile-panel h3,.profile-panel p,.profile-panel h4{margin:0}
+.profile-head,.profile-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.profile-row{padding:12px 0;border-top:1px solid #29343d}.profile-row small{display:block;margin-top:4px}
+.profile-editor{background:#10171d;border:1px solid #30404a;padding:15px;border-radius:12px;display:grid;gap:14px}
+.profile-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.profile-fields label{display:grid;gap:6px;font-size:13px;color:#c6d1d8}
+.profile-page input:not([type=checkbox]),.profile-page select,.profile-inline input{background:#0e151b;color:#e7edf1;border:1px solid #35434e;border-radius:8px;padding:9px;min-width:0;font:inherit}
+.profile-days{border:1px solid #35434e;border-radius:9px;padding:10px}.profile-days label{display:flex;align-items:center;gap:4px}
+.profile-days input{accent-color:#39b99a}.profile-error{color:#ffb2a9!important}.profile-notice{color:#55d6b5!important}
+.profile-check{display:flex;align-items:center;gap:8px;color:#c6d1d8}.profile-check input{accent-color:#39b99a}
+.profile-empty{font-size:14px}.profile-step{justify-content:space-between}.profile-table{overflow:auto}
+.profile-table table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}.profile-table td,.profile-table th{padding:9px;border-bottom:1px solid #29343d;white-space:nowrap}
+.profile-today{margin-top:18px}.profile-today .profile-row{padding:8px 0}

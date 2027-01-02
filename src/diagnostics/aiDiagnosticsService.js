@@ -14,6 +14,7 @@ import {
 import {
     generateResponseWithProviders
 } from "../ai/aiService.js";
+import { providerIsEnabled } from "../ai/providerPreference.js";
 
 const providers = [
     {
@@ -50,7 +51,7 @@ export async function testAIProviders(
             "Responda apenas com OK.",
 
         senderName:
-            "Joseph",
+            "Usuário",
 
         groupName:
             "Diagnóstico",
@@ -88,6 +89,10 @@ export async function testAIProviders(
     for (
         const provider of providersToTest
     ) {
+        if (!providerIsEnabled(provider.id)) {
+            results.push({ id: provider.id, name: provider.name, success: false, duration: 0, error: "Provedor desativado." });
+            continue;
+        }
 
         const startedAt =
             Date.now();
@@ -197,7 +202,7 @@ export function formatAIProviderResults(
             if (result.error) {
 
                 // Evita mandar erros gigantes
-                // da API para o WhatsApp.
+                // da API de IA.
 
                 const shortError =
                     result.error.length > 150

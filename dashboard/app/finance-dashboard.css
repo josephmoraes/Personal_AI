@@ -1,0 +1,43 @@
+.finance-page { display: grid; gap: 20px; }
+.finance-heading, .finance-section-head, .finance-goal { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.finance-heading h2 { font-size: 27px; margin: 5px 0; letter-spacing: -.6px; }
+.finance-heading p, .finance-section-head p, .finance-tip { color: #a0aab5; font-size: 13px; margin: 4px 0 0; }
+.finance-heading label, .finance-fields label { display: grid; gap: 7px; color: #aeb8c3; font-size: 12px; }
+.finance-page input:not([type=checkbox]), .finance-page select { min-width: 0; padding: 10px 12px; border: 1px solid #35404b; border-radius: 8px; background: #0c1218; color: #f2f3f5; font: inherit; color-scheme: dark; }
+.finance-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.finance-summary article, .finance-panel { background: linear-gradient(145deg, #151c24, #10161d); border: 1px solid #29333e; border-radius: 14px; }
+.finance-summary article { padding: 18px; display: grid; gap: 10px; }
+.finance-summary small, .finance-row small, .finance-goal small { color: #a0aab5; font-size: 12px; }
+.finance-summary strong { font-size: clamp(16px, 2vw, 24px); overflow-wrap: anywhere; }
+.finance-summary .income strong, .finance-amount.income { color: #75d7af; }
+.finance-summary .expense strong, .finance-amount.expense { color: #f19da4; }
+.finance-summary .balance strong { color: var(--ui-accent-light); }
+.finance-summary .bill strong, .finance-amount.bill { color: #e7c28b; }
+.finance-panel { padding: 20px; display: grid; gap: 12px; }
+.finance-section-head { padding-bottom: 12px; border-bottom: 1px solid #29333e; }
+.finance-section-head h3, .finance-form h4 { margin: 0; font-size: 17px; }
+.finance-page button { border: 1px solid #35404b; border-radius: 8px; padding: 8px 12px; background: #1a232d; color: #e0e5ea; cursor: pointer; font-size: 12px; }
+.finance-page button:hover { border-color: var(--ui-accent); }
+.finance-page button:disabled { opacity: .55; cursor: wait; }
+.finance-page button.finance-primary { color: var(--ui-accent-ink); background: var(--ui-accent); border-color: var(--ui-accent); font-weight: 700; }
+.finance-page button.danger { color: #f19da4; }
+.finance-form { display: grid; gap: 14px; padding: 16px; background: #19212a; border: 1px solid #35404b; border-radius: 10px; }
+.finance-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.finance-check { display: flex; align-items: center; gap: 8px; color: #c9d0d8; font-size: 13px; }
+.finance-check input { accent-color: var(--ui-accent); }
+.finance-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #29333e; }
+.finance-row:last-child { border-bottom: 0; }
+.finance-mark { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 10px; background: #27313a; color: var(--ui-accent); font-size: 19px; }
+.finance-mark.income { color: #75d7af; background: #1b332b; }
+.finance-mark.expense { color: #f19da4; background: #39242b; }
+.finance-row-info, .finance-goal > div:first-child { flex: 1; min-width: 0; display: grid; gap: 5px; overflow-wrap: anywhere; }
+.finance-amount { white-space: nowrap; font-size: 14px; }
+.finance-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.finance-goal { padding: 12px 0; border-bottom: 1px solid #29333e; }
+.finance-goal progress { width: 100%; height: 8px; accent-color: #75d7af; }
+.finance-empty { color: #a0aab5; font-size: 13px; margin: 10px 0; }
+.finance-error, .finance-notice { border-radius: 9px; padding: 12px; font-size: 13px; }
+.finance-error { background: #39242b; color: #ffc0c5; }
+.finance-notice { background: #1b332b; color: #91e2bb; }
+@media (max-width: 1000px) { .finance-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .finance-row { flex-wrap: wrap; } }
+@media (max-width: 620px) { .finance-heading, .finance-section-head, .finance-goal { align-items: flex-start; flex-direction: column; } .finance-fields { grid-template-columns: 1fr; } .finance-panel { padding: 14px; } }

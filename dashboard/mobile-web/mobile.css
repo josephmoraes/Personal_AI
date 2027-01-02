@@ -1,0 +1,28 @@
+:root { --font-geist-sans: system-ui, sans-serif; --font-geist-mono: monospace; }
+html, body, #root { margin: 0; min-height: 100%; background: #0a1116; }
+.admin-shell.astra-mobile .mobile-connection { display: none !important; }
+.astra-mobile-menu-toggle, .astra-mobile-backdrop { display: none; }
+@media (max-width: 800px) {
+  .admin-shell.astra-mobile { display: block; min-height: 100dvh; }
+  .admin-shell.astra-mobile .admin-sidebar {
+    display: flex; position: fixed; inset: 0 auto 0 0; width: min(310px, 86vw); height: 100dvh;
+    padding: 20px 14px; z-index: 51; transform: translateX(-105%); transition: transform 210ms cubic-bezier(.2,.7,.2,1);
+    border-right: 1px solid #29353d; background: #10171d; overflow-y: auto;
+  }
+  .admin-shell.astra-mobile.menu-open .admin-sidebar { transform: translateX(0); }
+  .admin-shell.astra-mobile .admin-sidebar .identity, .admin-shell.astra-mobile .dashboard-profile { display: flex; }
+  .admin-shell.astra-mobile .admin-sidebar nav { display: flex; flex-direction: column; overflow: visible; }
+  .admin-shell.astra-mobile .admin-sidebar nav[hidden] { display: none; }
+  .admin-shell.astra-mobile .admin-sidebar nav button { flex: none; min-height: 44px; width: 100%; flex-direction: row; justify-content: flex-start; gap: 12px; }
+  .admin-shell.astra-mobile .admin-sidebar nav span { display: block; font-size: 15px; }
+  .admin-shell.astra-mobile .astra-mobile-menu-toggle { display: grid; place-items: center; position: fixed; top: 11px; left: 9px; z-index: 30; width: 42px; height: 42px; border: 1px solid #304039; border-radius: 12px; color: #8ee1c3; background: #17231f; font-size: 22px; }
+  .admin-shell.astra-mobile.menu-open .astra-mobile-backdrop { display: block; position: fixed; inset: 0; z-index: 50; background: #0009; border: 0; }
+  .admin-shell.astra-mobile .admin-workspace > .dashboard-topbar { padding-left: 60px; min-height: 64px; }
+  .admin-shell.astra-mobile .admin-content { padding: 16px 12px 32px; }
+  .admin-shell.astra-mobile .mobile-page { animation: astra-page-in 180ms ease-out both; }
+  .admin-shell.astra-mobile input, .admin-shell.astra-mobile textarea, .admin-shell.astra-mobile select { font-size: 16px !important; }
+}
+@keyframes astra-page-in { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell.astra-mobile .mobile-page, .admin-shell.astra-mobile .admin-sidebar { animation: none; transition: none; }
+}

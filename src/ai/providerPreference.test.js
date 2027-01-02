@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
     getProviderPreference,
     orderProviders,
+    providerIsEnabled,
     setProviderPreference
 } from "./providerPreference.js";
 
@@ -18,6 +19,13 @@ test("prioriza o provedor escolhido sem remover o fallback", () => {
         orderProviders(providers, "groq").map(provider => provider.id),
         ["groq", "gemini", "openrouter"]
     );
+});
+
+test("somente provedores explicitamente desativados são excluídos", () => {
+    const settings = { providerEnabled: { gemini: false, groq: true } };
+    assert.equal(providerIsEnabled("gemini", settings), false);
+    assert.equal(providerIsEnabled("groq", settings), true);
+    assert.equal(providerIsEnabled("openrouter", settings), true);
 });
 
 test("preferência é isolada por conversa e pode voltar ao automático", () => {

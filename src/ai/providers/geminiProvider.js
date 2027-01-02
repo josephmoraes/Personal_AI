@@ -1,24 +1,14 @@
 import "dotenv/config";
 import { GoogleGenAI } from "@google/genai";
 import { buildPrompt } from "../promptBuilder.js";
+import { getProviderKey } from "../providerKeys.js";
 
-const apiKey =
-    process.env.GEMINI_API_KEY?.trim();
-
-console.log(
-    "Gemini Key carregada:",
-    apiKey ? "SIM ✅" : "NÃO ❌"
-);
-
-export const isConfigured = Boolean(apiKey);
-
-const ai = apiKey
-    ? new GoogleGenAI({ apiKey })
-    : null;
+export const isConfigured = () => Boolean(getProviderKey("GEMINI_API_KEY"));
 
 
 export async function generateResponse(data) {
-
+    const apiKey = getProviderKey("GEMINI_API_KEY");
+    const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
     if (!ai) {
         const error = new Error("Gemini não configurado.");
         error.code = "PROVIDER_NOT_CONFIGURED";

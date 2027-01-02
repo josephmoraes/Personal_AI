@@ -1,47 +1,31 @@
 # Astra Android
 
-Aplicativo React Native com Expo para acessar a Astra do computador pela rede local.
+Aplicativo Expo para acessar o painel local da Astra pela rede privada.
 
-A central móvel usa os componentes da interface desktop, com menu adaptado e transições animadas. As requisições passam pelo pareamento cifrado. As opções técnicas seguem a visibilidade configurada no desktop.
+## Conectar
 
-## Atualizar a interface compartilhada
+1. Inicie a Astra no computador.
+2. Em **Configurações → Aplicativo Android**, ative a conexão local.
+3. No celular, escaneie o QR Code e informe o código temporário de pareamento.
 
-Depois de alterar telas do desktop, execute `node mobile-web/build.mjs` na pasta `dashboard`. O comando regenera `apps/android/src/generated/desktop.json`. Inclua esse arquivo na mesma alteração para que o app e as atualizações recebam a nova interface.
-
-## Abrir a prévia
-
-1. Instale o Expo Go no Android pela Google Play.
-2. Abra a Astra no computador e entre em **Configurações → Aplicativo Android**.
-3. Ative a conexão local, selecione o endereço da rede Wi-Fi e inicie a prévia Android.
-4. Abra o primeiro QR Code no Expo Go.
-5. No app Astra, escaneie o segundo QR Code e informe o código de pareamento gerado no computador.
-
-O celular e o computador precisam estar na mesma rede. O firewall do Windows pode pedir autorização para acesso em redes privadas. Desative a conexão e a prévia quando terminar. O código de pareamento expira em 10 minutos.
-
-O transporte usa caixas autenticadas de TweetNaCl com a chave pública obtida pelo QR do computador. O token é guardado no armazenamento seguro do Android. O serviço local só inicia quando você o ativa e não publica a Astra na internet. Use uma rede confiável.
+O computador precisa permanecer ligado e acessível. As chaves de IA ficam no computador. O aplicativo usa o armazenamento seguro do Android para o pareamento.
 
 ## Desenvolvimento
 
-Na pasta `apps/android`, execute `npm ci` e `npx expo start`. Para verificar os tipos e exportar o JavaScript Android, execute `npx tsc --noEmit` e `npx expo export --platform android`.
+```powershell
+npm ci
+npx tsc --noEmit
+npm run lint
+npm run verify:update
+npx expo start
+```
 
-## APK independente
+A interface vem de `dashboard/mobile-web`. Depois de alterar o painel, execute `npm --prefix dashboard run build:mobile-web` na raiz e inclua o arquivo gerado em `src/generated/desktop.json` no commit.
 
-O Expo Go é uma prévia. Para gerar um APK de instalação independente, o projeto inclui o perfil `preview` em `eas.json`. O serviço Expo Build exige uma conta Expo e credenciais de assinatura Android. Esse processo envia o código do app ao serviço e deve ser iniciado pelo proprietário quando desejar. Também é possível configurar o Android SDK local e gerar um build nativo.
+## APK e atualizações
 
-Com uma conta Expo e autorização para enviar o código, na pasta `apps/android` execute `npx eas-cli@latest login` e `npx eas-cli@latest build --platform android --profile preview`.
+O perfil `preview` em `eas.json` gera um APK instalável. O fluxo **Astra Android** no GitHub Actions oferece `test-update`, `publish-update` e `build-apk`.
 
-O APK abre sem Expo Go. A conexão com os dados e serviços continua exigindo a Astra do computador ligada e acessível pela rede local.
+O botão **Atualizar** no app verifica e baixa atualizações compatíveis pelo Expo EAS. Mudanças nativas exigem novo APK. O canal `preview` usa a política de fingerprint para separar versões nativas.
 
-## GitHub Actions e atualizações
-
-O fluxo `.github/workflows/astra-android.yml` verifica o app em pushes e pull requests. Em **Actions → Astra Android → Run workflow**, escolha `test-update` para validar a configuração e gerar um pacote Android de teste sem conta Expo. O artefato `astra-android-update-test` contém o pacote exportado e não é um APK. As opções `build-apk` e `publish-update` usam o serviço Expo.
-
-Para reproduzir a validação localmente, execute `npm run verify:update` e `npx expo export --platform android --output-dir dist-ci` na pasta `apps/android`.
-
-Configure a variável de repositório `EXPO_PROJECT_ID` com o UUID do projeto Expo e o segredo `EXPO_TOKEN` com um token da conta Expo. O projeto precisa estar vinculado ao Expo e possuir credenciais de assinatura Android configuradas antes do build não interativo. Para desenvolvimento local, o UUID também pode ser gravado em `expo-project.json`.
-
-Para publicar automaticamente no canal `preview` após pushes na branch `main` que alterem o app, defina a variável `ASTRA_AUTO_UPDATE` como `true`. Ela fica desligada por padrão.
-
-O canal `preview` entrega alterações compatíveis de JavaScript e recursos. Mudanças nativas exigem um novo APK. A política `fingerprint` separa atualizações por compatibilidade nativa. A publicação envia o código do app ao serviço Expo e exige execução manual ou a ativação explícita de `ASTRA_AUTO_UPDATE`.
-
-O app se conecta ao computador para acessar dados e executar ações. Alarmes criados pelo app são executados pela Astra no computador. Notificações push em segundo plano ainda não estão implementadas.
+Configure `EXPO_PROJECT_ID` e o segredo `EXPO_TOKEN` no GitHub antes de publicar. As credenciais de assinatura precisam estar configuradas no Expo. A publicação automática em pushes permanece desativada por padrão.

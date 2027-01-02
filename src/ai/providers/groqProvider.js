@@ -1,22 +1,16 @@
 import "dotenv/config";
 import Groq from "groq-sdk";
 import { buildPrompt } from "../promptBuilder.js";
+import { getProviderKey } from "../providerKeys.js";
 
-const apiKey =
-    process.env.GROQ_API_KEY?.trim();
-
-console.log(
-    "Groq Key carregada:",
-    apiKey ? "SIM ✅" : "NÃO ❌"
-);
-
-export const isConfigured = Boolean(apiKey);
-
-const groq = apiKey
-    ? new Groq({ apiKey })
-    : null;
+export const isConfigured = () => Boolean(getProviderKey("GROQ_API_KEY"));
+function getClient() {
+    const apiKey = getProviderKey("GROQ_API_KEY");
+    return apiKey ? new Groq({ apiKey }) : null;
+}
 
 export async function listGroqModels() {
+    const groq = getClient();
     if (!groq) {
         throw new Error("Groq não configurado.");
     }
@@ -30,7 +24,7 @@ export async function listGroqModels() {
 
 
 export async function generateResponse(data) {
-
+    const groq = getClient();
     if (!groq) {
         const error = new Error("Groq não configurado.");
         error.code = "PROVIDER_NOT_CONFIGURED";

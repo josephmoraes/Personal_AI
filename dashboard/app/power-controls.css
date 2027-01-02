@@ -1,0 +1,60 @@
+.system-power-panel {
+  padding: 18px 20px;
+  border: 1px solid #51343a;
+  border-radius: 13px;
+  background: linear-gradient(115deg, #25191d, #14191f);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.system-power-panel span {
+  color: #df8e99;
+  font-size: 12px;
+  letter-spacing: 1.4px;
+}
+
+.system-power-panel h3 {
+  margin: 6px 0 5px;
+  font-size: 12px;
+}
+
+.system-power-panel p {
+  margin: 0;
+  color: #939ca6;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.system-shutdown-button {
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid #743e47;
+  border-radius: 8px;
+  background: #3a2026;
+  color: #f2a3ad;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.system-shutdown-button:hover {
+  background: #48262d;
+}
+
+.system-shutdown-button:disabled {
+  opacity: .45;
+}
+
+@media (max-width: 620px) {
+  .system-power-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .system-shutdown-button {
+    min-height: 42px;
+    white-space: normal;
+  }
+}

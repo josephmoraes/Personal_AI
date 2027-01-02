@@ -73,3 +73,7 @@ export function applyProviderOrder(providers) {
         (positions.get(right.id) ?? Number.MAX_SAFE_INTEGER)
     );
 }
+
+export function providerIsEnabled(id, settings = loadSettings()) {
+    return settings.providerEnabled?.[id] !== false;
+}

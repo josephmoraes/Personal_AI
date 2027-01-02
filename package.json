@@ -1,19 +1,20 @@
 {
-  "name": "personal-ai",
-  "version": "0.1.0",
-  "description": "Central pessoal inteligente com assistente web, memória, tarefas, agenda e integrações.",
+  "name": "astra-personal",
+  "version": "1.0.0",
+  "description": "Central pessoal da Astra para Windows e Android.",
   "keywords": [
+    "astra",
     "personal-assistant",
-    "ai",
-    "rag",
-    "nodejs"
+    "dashboard",
+    "android"
   ],
   "license": "MIT",
   "author": "Joseph",
   "type": "module",
   "main": "src/app.js",
   "scripts": {
-    "start": "node scripts/open-local-dashboard.js",
+    "start": "node src/app.js",
+    "reminders": "node scripts/local-reminders.js",
     "service:install": "node scripts/service-control.js install",
     "service:start": "node scripts/service-control.js start",
     "service:status": "node scripts/service-control.js status",
@@ -22,18 +23,17 @@
     "dashboard:start": "node scripts/open-local-dashboard.js",
     "dashboard:stop": "node scripts/local-dashboard-control.js stop",
     "dashboard:status": "node scripts/local-dashboard-control.js status",
-    "test": "node --test",
-    "check": "node --check src/app.js && node --check scripts/open-local-dashboard.js"
+    "test": "node --test src/ai/aiService.test.js src/ai/promptBuilder.test.js src/ai/providerPreference.test.js src/reminders/local-reminders.test.js",
+    "check": "node --check src/app.js && node --check scripts/open-local-dashboard.js",
+    "build:mobile-web": "npm --prefix dashboard run build:mobile-web",
+    "check:all": "npm run check && npm test && npm --prefix dashboard test && npm --prefix dashboard run lint"
   },
   "dependencies": {
     "@google/genai": "^2.17.1",
-    "@whiskeysockets/baileys": "^7.0.0-rc14",
     "dotenv": "^17.4.2",
-    "groq-sdk": "^1.5.0",
-    "qrcode-terminal": "^0.12.0"
+    "groq-sdk": "^1.5.0"
   },
   "allowScripts": {
-    "@whiskeysockets/baileys@7.0.0-rc14": true,
     "protobufjs@7.6.5": true,
     "@google/genai@2.17.1": true
   }

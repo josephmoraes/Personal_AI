@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lembretes | Astra</title>
+<style>
+    :root { color-scheme: dark; font: 16px/1.55 system-ui, sans-serif; background: #12171d; color: #f1f5f8; }
+    * { box-sizing: border-box; }
+    main { width: min(100% - 2rem, 45rem); margin: clamp(2rem, 8vh, 6rem) auto; }
+    header p { color: #afc1cc; margin: 0; }
+    h1 { margin: .2rem 0 1.6rem; font-size: clamp(2rem, 7vw, 3rem); }
+    section { padding: clamp(1rem, 4vw, 1.6rem); margin-bottom: 1rem; border: 1px solid #35414b; border-radius: 1rem; background: #1b222b; }
+    h2 { margin-top: 0; font-size: 1.15rem; }
+    label { display: block; margin-bottom: .5rem; font-weight: 650; }
+    .compose { display: flex; flex-wrap: wrap; gap: .65rem; }
+    input, button { min-height: 2.8rem; border-radius: .55rem; padding: .6rem .85rem; font: inherit; }
+    input { flex: 1 1 19rem; min-width: 0; background: #111820; border: 1px solid #617687; color: inherit; }
+    button { border: 0; background: #a7e8d7; color: #09251d; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    small, time, .muted { color: #b6c5d1; }
+    small { display: block; margin-top: .55rem; font-size: .875rem; }
+    #feedback { margin-bottom: 0; }
+    #feedback:empty { display: none; }
+    .error, .late { color: #ffcf9a; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: grid; gap: .1rem; padding: .7rem 0; border-top: 1px solid #35414b; overflow-wrap: anywhere; }
+    .state { font-size: .875rem; }
+</style>
+<main>
+    <header><p>Astra</p><h1>Lembretes</h1></header>
+    <section>
+        <form>
+            <label for="message">O que você quer lembrar?</label>
+            <div class="compose">
+                <input id="message" maxlength="260" required aria-describedby="example" autocomplete="off">
+                <button type="submit">Agendar</button>
+            </div>
+            <small id="example">Exemplo: Me lembra amanhã às 9h de pagar a internet.</small>
+            <p id="feedback" role="status"></p>
+        </form>
+    </section>
+    <section><h2>Hoje e atrasados</h2><ul id="today"></ul></section>
+    <section><h2>Próximos dias</h2><ul id="upcoming"></ul></section>
+    <p class="muted">Mantenha o Astra ativo no Windows para receber os avisos. Você pode fechar esta aba.</p>
+</main>
+<script>
+    const form = document.querySelector("form");
+    const message = document.querySelector("#message");
+    const feedback = document.querySelector("#feedback");
+    const dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
+    const lists = {
+        today: document.querySelector("#today"),
+        upcoming: document.querySelector("#upcoming")
+    };
+
+    function showFeedback(text, error = false) {
+        feedback.textContent = text;
+        feedback.classList.toggle("error", error);
+    }
+
+    function render(reminders) {
+        const tomorrow = new Date();
+        tomorrow.setHours(24, 0, 0, 0);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        for (const list of Object.values(lists)) list.replaceChildren();
+        for (const reminder of reminders) {
+            const late = !reminder.notifiedAt && reminder.dueAt < Date.now() - 60000;
+            if (!late && reminder.dueAt < today && reminder.notifiedAt < today) continue;
+            const row = document.createElement("li");
+            const title = document.createElement("strong");
+            const date = document.createElement("time");
+            const state = document.createElement("span");
+            title.textContent = reminder.title;
+            date.dateTime = new Date(reminder.dueAt).toISOString();
+            date.textContent = dateFormat.format(reminder.dueAt);
+            const delayedDelivery = reminder.notifiedAt > reminder.dueAt + 60000;
+            state.className = late ? "state late" : "state muted";
+            state.textContent = reminder.notifiedAt
+                ? (delayedDelivery ? "Aviso enviado com atraso" : "Aviso enviado")
+                : (late ? "Atrasado" : "Agendado");
+            row.append(title, date, state);
+            (reminder.dueAt < tomorrow ? lists.today : lists.upcoming).append(row);
+        }
+        for (const list of Object.values(lists)) {
+            if (list.childElementCount) continue;
+            const empty = document.createElement("li");
+            empty.textContent = "Nenhum lembrete.";
+            empty.className = "muted";
+            list.append(empty);
+        }
+    }
+
+    async function refresh() {
+        try {
+            const response = await fetch("/api/reminders");
+            if (!response.ok) throw new Error();
+            render((await response.json()).reminders);
+        } catch {
+            showFeedback("Não foi possível consultar o Astra local.", true);
+        }
+    }
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = form.querySelector("button");
+        button.disabled = true;
+        try {
+            const response = await fetch("/api/reminders", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: message.value })
+            });
+            const { reminder, error } = await response.json();
+            if (!response.ok) {
+                showFeedback(error, true);
+                return;
+            }
+            showFeedback(`Agendado para ${dateFormat.format(reminder.dueAt)}.`);
+            form.reset();
+            await refresh();
+        } catch {
+            showFeedback("Não foi possível confirmar o agendamento. Confira a lista antes de tentar novamente.", true);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    void refresh();
+    setInterval(refresh, 5000);
+</script>
