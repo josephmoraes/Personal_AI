@@ -10,7 +10,7 @@ function privateHost(host: string) {
   const parts = host.split(".");
   if (parts.length !== 4 || parts.some(p => !/^\d{1,3}$/.test(p) || Number(p) > 255 || String(Number(p)) !== p)) return false;
   const [a, b] = parts.map(Number);
-  return a === 10 || a === 192 && b === 168 || a === 172 && b >= 16 && b <= 31;
+  return a === 10 || a === 192 && b === 168 || a === 172 && b >= 16 && b <= 31 || a === 100 && b >= 64 && b <= 127;
 }
 function encode(s: string) {
   const escaped = encodeURIComponent(s), bytes: number[] = [];
@@ -41,14 +41,17 @@ export async function saveConnection(c: Connection | null) {
   if (c) await SecureStore.setItemAsync(storageKey, JSON.stringify(c), { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY });
   else await SecureStore.deleteItemAsync(storageKey);
 }
-export async function request<T>(connection: Connection, input: Record<string, unknown>): Promise<T> {
+export function connectionStorageScope(connection: Connection) {
+  return fromByteArray(nacl.hash(encode(connection.token || "")).slice(0, 18));
+}
+export async function request<T>(connection: Connection, input: Record<string, unknown>, timeout = 120000): Promise<T> {
   if (!privateHost(connection.host) || connection.port !== 3180) throw new Error("Endereço local inválido.");
   const serverKey = toByteArray(connection.key);
   if (serverKey.length !== 32) throw new Error("Chave de conexão inválida.");
   const ephemeral = nacl.box.keyPair(), nonce = nacl.randomBytes(24);
   const plain = encode(JSON.stringify({ ...input, token: connection.token, timestamp: Date.now() }));
   const ciphertext = nacl.box(plain, nonce, serverKey, ephemeral.secretKey);
-  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 120000);
+  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), timeout);
   try {
     const response = await fetch(`http://${connection.host}:${connection.port}/v1`, {
       method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
@@ -62,7 +65,7 @@ export async function request<T>(connection: Connection, input: Record<string, u
     if (result.status < 200 || result.status >= 300) throw new Error(result.data.error || "Ação não concluída.");
     return result.data;
   } catch (e) {
-    if (e instanceof TypeError || e instanceof Error && e.name === "AbortError") throw new Error("Não foi possível conectar. Confira o Wi-Fi e a conexão local da Astra.");
+    if (e instanceof TypeError || e instanceof Error && e.name === "AbortError") throw new Error("Não foi possível conectar. Confira a rede e se a Astra está ligada no PC.");
     throw e;
   } finally { clearTimeout(timer); ephemeral.secretKey.fill(0); }
 }

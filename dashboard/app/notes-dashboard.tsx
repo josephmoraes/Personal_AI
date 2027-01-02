@@ -91,12 +91,13 @@ export default function NotesDashboard({ refresh }: { refresh: () => Promise<voi
         const response = await fetch("/api/notes", { cache: "no-store" });
         const result = await readJson<NoteData & { error?: string }>(response);
         if (!response.ok) throw new Error(result.error || "Falha ao carregar notas.");
-        if (!cancelled) setData(result);
+        if (!cancelled) { setData(result); setError(""); }
       } catch (e) { if (!cancelled) setError(e instanceof Error ? e.message : "Falha ao carregar notas."); }
       finally { if (!cancelled) setLoading(false); }
     }
     void initialize();
-    return () => { cancelled = true; };
+    window.addEventListener("astra-synced", initialize);
+    return () => { cancelled = true; window.removeEventListener("astra-synced", initialize); };
   }, []);
   async function mutate(body: Record<string, unknown>, message: string) {
     setBusy(true); setError(""); setNotice("");

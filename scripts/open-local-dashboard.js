@@ -69,8 +69,10 @@ async function openAppWindow() {
 }
 
 async function main() {
+  const headless = process.argv.includes("--background");
+  const openWindow = () => headless ? Promise.resolve() : openAppWindow();
   mkdirSync(runtime, { recursive: true });
-  if (await ready()) { await openAppWindow(); return; }
+  if (await ready()) { await openWindow(); return; }
 
   let lock;
   try {
@@ -86,7 +88,7 @@ async function main() {
     }
     for (let attempt = 0; attempt < 90; attempt++) {
       await delay(1000);
-      if (await ready()) { await openAppWindow(); return; }
+      if (await ready()) { await openWindow(); return; }
       if (!existsSync(lockPath)) break;
     }
     throw new Error("Outra inicialização não terminou. Consulte o log.");
@@ -130,7 +132,7 @@ async function main() {
       if (await ready()) {
         started = true;
         writeFileSync(statePath, JSON.stringify({ pid: server.pid, startedAt: new Date().toISOString() }, null, 2));
-        await openAppWindow();
+        await openWindow();
         return;
       }
       if (failure) throw failure;

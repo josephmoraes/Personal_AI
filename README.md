@@ -44,9 +44,11 @@ Para criar ou atualizar o atalho da área de trabalho, execute `npm run shortcut
 
 ## Android
 
-Com a Astra aberta no computador, entre em **Configurações → Aplicativo Android** e ative a conexão. O celular precisa estar na mesma rede local. Faça o pareamento pelo QR Code e pelo código temporário exibidos no painel.
+Com a Astra aberta no computador, entre em **Configurações → Aplicativo Android** e ative a conexão. Para usar redes diferentes, conecte o PC e o celular à mesma rede privada do Tailscale, selecione o IP Tailscale do PC no painel e faça o pareamento pelo QR Code e pelo código temporário.
 
-O aplicativo instalado funciona sem Expo Go. O computador precisa estar ligado e acessível para fornecer dados e executar ações. As chaves dos provedores permanecem no computador.
+O aplicativo instalado funciona sem Expo Go. Ele mantém no celular a última cópia do painel, tarefas, notas, finanças, perfil e bem-estar. Tarefas e notas podem ser criadas e editadas offline. Com o app aberto, ele envia as alterações pendentes e traz os dados do PC automaticamente assim que a conexão voltar. Se o mesmo item mudar nos dois aparelhos, o app oferece a escolha da versão. O assistente e as demais edições precisam da conexão com o PC.
+
+Para iniciar o painel em segundo plano ao entrar no Windows, execute `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-astra-shortcut.ps1 -Startup`. Se a conexão Android estiver ativa, ela volta junto com o painel.
 
 ## Desenvolvimento
 

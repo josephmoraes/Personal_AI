@@ -62,7 +62,7 @@ export default function MobileConnectionSettings({ pair }: { pair: () => Promise
     finally { setBusy(false); }
   }
   return <section className="personal-preferences mobile-connection">
-    <header><h3>Aplicativo Android</h3><p>Conecte o celular à Astra na mesma rede Wi-Fi confiável.</p></header>
+    <header><h3>Aplicativo Android</h3><p>Conecte pela rede local ou escolha o IP Tailscale para sincronizar também fora do Wi-Fi.</p></header>
     <p>{gateway?.running ? "Conexão local ativa." : "Conexão local desligada."}</p>
     <button disabled={busy || !gateway} onClick={() => void action(gateway?.running ? "stop" : "start")}>
       {gateway?.running ? "Desativar conexão" : "Ativar conexão Android"}</button>
@@ -84,6 +84,6 @@ export default function MobileConnectionSettings({ pair }: { pair: () => Promise
       {code && <p role="status"><strong>{code}</strong> · válido até {new Date(expires).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p>}
     </>}
     {error && <p role="alert">{error}</p>}
-    <small>A conexão usa dados cifrados. Mantenha a Astra aberta no computador e desative o acesso ao terminar.</small>
+    <small>Ao ativar a conexão, a Astra volta a aceitar o celular sempre que o painel iniciar.</small>
   </section>;
 }

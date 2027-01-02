@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse, type Server } from "node:http";
 import { createServer as createNetServer } from "node:net";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { networkInterfaces } from "node:os";
 import { resolve } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -10,6 +10,7 @@ import type { Plugin } from "vite";
 
 const port = 3180;
 const keyPath = resolve(process.cwd(), "../.runtime/mobile-gateway-key.json");
+const enabledPath = resolve(keyPath, "../mobile-gateway-enabled");
 const b64 = (b: Uint8Array) => Buffer.from(b).toString("base64");
 function bytes(value: unknown, length?: number) {
   if (typeof value !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) throw new Error("Invalid envelope");
@@ -30,7 +31,7 @@ function keys() {
 }
 function addresses() {
   return [...new Set(Object.values(networkInterfaces()).flatMap(list => list || [])
-    .filter(a => a.family === "IPv4" && !a.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a.address))
+    .filter(a => a.family === "IPv4" && !a.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(a.address))
     .map(a => a.address))];
 }
 function json(res: ServerResponse, status: number, value: unknown) {
@@ -51,7 +52,7 @@ const desktopMethods: Record<string, readonly string[]> = {
   admin: ["GET", "POST"], assistant: ["GET", "POST"], finance: ["GET", "POST"], learning: ["GET", "POST"],
   news: ["GET", "POST"], notes: ["GET", "POST"], notifications: ["GET", "POST"], pending: ["GET", "POST"],
   personal: ["GET", "POST"], profile: ["GET", "POST"], wellness: ["GET", "POST"],
-  "local-ai-settings": ["GET", "POST"], "local-ai-chat": ["POST"]
+  "local-ai-settings": ["GET", "POST"], "local-ai-chat": ["POST"], "sync-items": ["POST"]
 };
 export function desktopTarget(path: unknown, method: unknown) {
   if (typeof path !== "string" || path.length > 2048 || !path.startsWith("/api/")) return null;
@@ -166,6 +167,7 @@ export function createMobileHandler(pair: nacl.BoxKeyPair, dispatch = forward) {
 
 export function mobileGateway(): Plugin {
   let server: Server | null = null;
+  let starting: Promise<void> | null = null;
   let pair: nacl.BoxKeyPair | null = null;
   let preview: ChildProcess | null = null, previewHost = "";
   const status = () => ({ running: Boolean(server?.listening), port, addresses: addresses(), publicKey: pair ? b64(pair.publicKey) : "",
@@ -197,13 +199,28 @@ export function mobileGateway(): Plugin {
       child.once("exit", clear); child.once("error", clear);
     } finally { closeSync(fd); }
   }
+  function start() {
+    if (server?.listening) return Promise.resolve();
+    if (starting) return starting;
+    starting = (async () => {
+      pair = keys();
+      const next = createServer(createMobileHandler(pair));
+      await new Promise<void>((done, fail) => { next.once("error", fail); next.listen(port, "0.0.0.0", done); });
+      server = next;
+    })().finally(() => { starting = null; });
+    return starting;
+  }
   async function stop() {
     stopPreview();
+    await starting?.catch(() => {});
     const current = server; server = null;
     if (current) await new Promise<void>(done => current.close(() => done()));
   }
   return { name: "astra-mobile-gateway", apply: "serve", configureServer(vite) {
     vite.httpServer?.once("close", () => { void stop(); });
+    vite.httpServer?.once("listening", () => {
+      if (existsSync(enabledPath)) void start().catch(error => vite.config.logger.error(String(error)));
+    });
     vite.middlewares.use((req, res, next) => {
       if (req.url?.split("?")[0] !== "/api/local-mobile-gateway") return next();
       const host = req.headers.host || "";
@@ -218,12 +235,13 @@ export function mobileGateway(): Plugin {
           try { await startPreview(body.address); }
           catch { return json(res, 409, { error: "Não foi possível iniciar a prévia. Verifique a rede e se a porta 8081 está livre." }); }
         } else if (body.action === "stopPreview") stopPreview();
-        else if (body.action === "start" && !server) {
-          pair = keys();
-          const nextServer = createServer(createMobileHandler(pair));
-          await new Promise<void>((done, fail) => { nextServer.once("error", fail); nextServer.listen(port, "0.0.0.0", done); });
-          server = nextServer;
-        } else if (body.action === "stop") await stop();
+        else if (body.action === "start") {
+          await start();
+          writeFileSync(enabledPath, "");
+        } else if (body.action === "stop") {
+          rmSync(enabledPath, { force: true });
+          await stop();
+        }
         else if (body.action !== "start") return json(res, 400, { error: "Ação inválida." });
         return json(res, 200, status());
       })().catch(() => json(res, 500, { error: "Não foi possível abrir a conexão local. Verifique se a porta 3180 está livre." }));
