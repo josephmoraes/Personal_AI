@@ -28,4 +28,4 @@ O perfil `preview` em `eas.json` gera um APK instalável. O fluxo **Astra Androi
 
 O botão **Atualizar** no app verifica e baixa atualizações compatíveis pelo Expo EAS. Mudanças nativas exigem novo APK. O canal `preview` usa a política de fingerprint para separar versões nativas.
 
-Configure `EXPO_PROJECT_ID` e o segredo `EXPO_TOKEN` no GitHub antes de publicar. As credenciais de assinatura precisam estar configuradas no Expo. A publicação automática em pushes permanece desativada por padrão.
+Neste repositório, `ASTRA_AUTO_UPDATE=true` habilita a publicação no canal `preview` após alterações no app entrarem na branch `main` e passarem pelas verificações. O fluxo usa `EXPO_PROJECT_ID` e o segredo `EXPO_TOKEN`. A geração de APK também exige credenciais de assinatura no Expo.
